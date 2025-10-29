@@ -7,29 +7,32 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <style>
         :root {
-            --dark-bg: #121212;
-            --darker-bg: #0a0a0a;
-            --card-bg: #1e1e1e;
-            --accent: #e50914;
-            --accent-hover: #f40612;
+            --dark-bg: #0a0a12;
+            --darker-bg: #050508;
+            --card-bg: #121225;
+            --accent: #8a2be2;
+            --accent-hover: #9d3ef0;
+            --accent-secondary: #6a0dad;
             --text: #ffffff;
-            --text-secondary: #b3b3b3;
-            --success: #28a745;
+            --text-secondary: #b8b8d6;
+            --success: #00d26a;
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --shadow: 0 4px 20px rgba(138, 43, 226, 0.15);
+            --shadow-hover: 0 8px 30px rgba(138, 43, 226, 0.25);
+            --glow: 0 0 15px rgba(138, 43, 226, 0.5);
         }
 
         .light-theme {
-            --dark-bg: #f8f9fa;
-            --darker-bg: #e9ecef;
+            --dark-bg: #f5f5ff;
+            --darker-bg: #e6e6fa;
             --card-bg: #ffffff;
-            --text: #212529;
-            --text-secondary: #6c757d;
-            --shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --text: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.12);
         }
 
         * {
@@ -45,11 +48,26 @@
             transition: var(--transition);
             min-height: 100vh;
             line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(138, 43, 226, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(106, 13, 173, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
         }
 
         /* Header Styles */
         .header {
-            background: linear-gradient(180deg, var(--darker-bg) 0%, rgba(10, 10, 10, 0.95) 100%);
+            background: linear-gradient(180deg, var(--darker-bg) 0%, rgba(5, 5, 8, 0.95) 100%);
             padding: 18px 25px;
             display: flex;
             justify-content: space-between;
@@ -58,7 +76,7 @@
             top: 0;
             z-index: 1000;
             box-shadow: var(--shadow);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
         }
 
         .logo {
@@ -66,6 +84,7 @@
             font-weight: 800;
             color: var(--accent);
             letter-spacing: -0.5px;
+            text-shadow: var(--glow);
         }
 
         .nav-links {
@@ -79,12 +98,29 @@
             padding: 10px 20px;
             border-radius: 8px;
             transition: var(--transition);
-            font-weight: 500;
+            font-weight: 600;
             font-size: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(138, 43, 226, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
         }
 
         .nav-link:hover, .nav-link.active {
-            background: rgba(229, 9, 20, 0.1);
+            background: rgba(138, 43, 226, 0.1);
             color: var(--accent);
         }
 
@@ -97,8 +133,8 @@
         .search-input {
             padding: 12px 16px;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            background-color: rgba(138, 43, 226, 0.05);
             color: var(--text);
             width: 240px;
             transition: var(--transition);
@@ -108,7 +144,7 @@
         .search-input:focus {
             outline: none;
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
             width: 280px;
         }
 
@@ -125,7 +161,7 @@
         }
 
         .mobile-menu-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(138, 43, 226, 0.1);
         }
 
         /* Main Content Styles */
@@ -148,10 +184,11 @@
             margin: 40px 0 25px;
             font-size: 28px;
             color: var(--text);
-            font-weight: 700;
+            font-weight: 800;
             display: flex;
             align-items: center;
             gap: 12px;
+            text-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
         }
 
         .section-title::after {
@@ -190,6 +227,7 @@
             color: var(--accent);
             margin-bottom: 20px;
             letter-spacing: -1px;
+            text-shadow: var(--glow);
         }
 
         .splash-tagline {
@@ -218,13 +256,13 @@
             font-size: 16px;
             color: var(--text-secondary);
             margin-top: 25px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .loading-spinner {
             width: 40px;
             height: 40px;
-            border: 4px solid rgba(255, 255, 255, 0.1);
+            border: 4px solid rgba(138, 43, 226, 0.2);
             border-left: 4px solid var(--accent);
             border-radius: 50%;
             animation: spin 1s linear infinite;
@@ -239,6 +277,7 @@
             border-radius: 20px;
             margin-bottom: 40px;
             box-shadow: var(--shadow-hover);
+            border: 1px solid rgba(138, 43, 226, 0.2);
         }
 
         .slide {
@@ -352,8 +391,18 @@
             transition: var(--transition);
             cursor: pointer;
             box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.1);
             position: relative;
+        }
+
+        .movie-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
         }
 
         .movie-card:hover {
@@ -378,7 +427,7 @@
 
         .movie-title {
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 8px;
             white-space: nowrap;
             overflow: hidden;
@@ -408,29 +457,46 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            font-weight: 500;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
         }
 
         .btn-play {
-            background: linear-gradient(135deg, var(--accent), #ff4757);
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
             color: white;
-            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
         }
 
         .btn-play:hover {
-            background: linear-gradient(135deg, var(--accent-hover), #ff3742);
+            background: linear-gradient(135deg, var(--accent-hover), var(--accent-secondary));
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.5);
         }
 
         .btn-info {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(138, 43, 226, 0.1);
             color: var(--text);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(138, 43, 226, 0.2);
         }
 
         .btn-info:hover {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(138, 43, 226, 0.15);
             transform: translateY(-2px);
         }
 
@@ -448,7 +514,18 @@
             border-radius: 20px;
             padding: 40px;
             box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+
+        .movie-details-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
         }
 
         .movie-details-poster {
@@ -470,7 +547,7 @@
 
         .movie-details-title {
             font-size: 36px;
-            font-weight: 700;
+            font-weight: 800;
             margin-bottom: 15px;
             line-height: 1.2;
         }
@@ -508,22 +585,39 @@
             border: none;
             border-radius: 12px;
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 700;
             transition: var(--transition);
             display: flex;
             align-items: center;
             gap: 10px;
             font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-large::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-large:hover::before {
+            left: 100%;
         }
 
         .btn-share {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(138, 43, 226, 0.1);
             color: var(--text);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(138, 43, 226, 0.2);
         }
 
         .btn-share:hover {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(138, 43, 226, 0.15);
             transform: translateY(-2px);
         }
 
@@ -536,6 +630,7 @@
             overflow: hidden;
             margin-bottom: 25px;
             box-shadow: var(--shadow-hover);
+            border: 1px solid rgba(138, 43, 226, 0.2);
         }
 
         .movie-player iframe,
@@ -547,7 +642,7 @@
 
         .player-controls {
             display: flex;
-            justify-content: between;
+            justify-content: space-between;
             align-items: center;
             margin-bottom: 30px;
         }
@@ -562,26 +657,43 @@
 
         .filter-btn {
             padding: 10px 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            background: rgba(138, 43, 226, 0.05);
             color: var(--text);
             border-radius: 25px;
             cursor: pointer;
             transition: var(--transition);
-            font-weight: 500;
+            font-weight: 600;
             font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(138, 43, 226, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
         }
 
         .filter-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(138, 43, 226, 0.1);
             transform: translateY(-2px);
         }
 
         .filter-btn.active {
-            background: linear-gradient(135deg, var(--accent), #ff4757);
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
             border-color: var(--accent);
             color: white;
-            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
         }
 
         /* Profile Styles */
@@ -596,28 +708,39 @@
             border-radius: 16px;
             padding: 30px;
             box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.1);
             flex-shrink: 0;
+            position: relative;
+        }
+
+        .profile-sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
         }
 
         .profile-avatar {
             width: 100px;
             height: 100px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), #ff4757);
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 36px;
             color: white;
             margin: 0 auto 20px;
-            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.3);
+            box-shadow: 0 8px 25px rgba(138, 43, 226, 0.4);
         }
 
         .profile-name {
             text-align: center;
             font-size: 20px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 5px;
         }
 
@@ -634,13 +757,29 @@
 
         .profile-menu-item {
             padding: 15px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(138, 43, 226, 0.1);
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
             gap: 12px;
-            font-weight: 500;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .profile-menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(138, 43, 226, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .profile-menu-item:hover::before {
+            left: 100%;
         }
 
         .profile-menu-item:hover {
@@ -658,7 +797,18 @@
             border-radius: 16px;
             padding: 30px;
             box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+
+        .profile-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
         }
 
         .watched-movies {
@@ -674,6 +824,7 @@
             cursor: pointer;
             transition: var(--transition);
             box-shadow: var(--shadow);
+            border: 1px solid rgba(138, 43, 226, 0.1);
         }
 
         .watched-movie:hover {
@@ -702,7 +853,7 @@
         .watched-title {
             font-size: 13px;
             color: white;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         /* Settings Styles */
@@ -717,14 +868,25 @@
             border-radius: 16px;
             padding: 30px;
             box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+
+        .setting-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
         }
 
         .setting-title {
             margin-bottom: 20px;
             font-size: 20px;
             color: var(--text);
-            font-weight: 600;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -779,6 +941,64 @@
 
         input:checked + .toggle-slider:before {
             transform: translateX(28px);
+        }
+
+        /* Auth Styles */
+        .auth-form {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+
+        .auth-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+            gap: 5px;
+        }
+
+        .auth-tab {
+            padding: 14px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+        }
+
+        .auth-tab:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .auth-tab.active {
+            border-bottom-color: var(--accent);
+            color: var(--accent);
+            background: rgba(138, 43, 226, 0.05);
+        }
+
+        .auth-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .auth-content.active {
+            display: block;
         }
 
         /* Responsive Styles */
@@ -876,6 +1096,18 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(138, 43, 226, 0.05), transparent);
         }
 
         .toast.show {
@@ -892,7 +1124,7 @@
         }
 
         .toast-title {
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 4px;
         }
 
@@ -925,6 +1157,17 @@
             max-width: 400px;
             margin: 0 auto;
         }
+
+        /* Badge Styles */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(138, 43, 226, 0.15);
+            color: var(--accent);
+        }
     </style>
 </head>
 <body>
@@ -932,7 +1175,7 @@
     <div class="splash-screen" id="splashScreen">
         <div class="splash-content">
             <div class="splash-logo">MovieVerse</div>
-            <div class="splash-tagline">Unlimited Movies, TV Shows, and More</div>
+            <div class="splash-tagline" id="splashTagline">Unlimited Movies, TV Shows, and More</div>
             <div class="splash-ad" id="splashAd">
                 <!-- Promotional content will be loaded here -->
             </div>
@@ -1031,14 +1274,14 @@
             <div class="section" id="profile">
                 <div class="profile-container">
                     <div class="profile-sidebar">
-                        <div class="profile-avatar">G</div>
-                        <div class="profile-name">Guest User</div>
-                        <div class="profile-role">Free Account</div>
+                        <div class="profile-avatar" id="userAvatar">G</div>
+                        <div class="profile-name" id="userName">Guest User</div>
+                        <div class="profile-role" id="userRole">Free Account</div>
                         <ul class="profile-menu">
                             <li class="profile-menu-item active" data-profile-tab="watched">📺 Watched List</li>
                             <li class="profile-menu-item" data-profile-tab="favorites">❤️ Favorites</li>
+                            <li class="profile-menu-item" data-profile-tab="auth">🔐 Login/Register</li>
                             <li class="profile-menu-item" data-profile-tab="about">ℹ️ About App</li>
-                            <li class="profile-menu-item" data-profile-tab="rate">⭐ Rate Us</li>
                             <li class="profile-menu-item" data-profile-tab="support">💬 Support</li>
                         </ul>
                     </div>
@@ -1069,7 +1312,7 @@
                     <div class="setting-card">
                         <h3 class="setting-title">🌐 Language</h3>
                         <div class="form-group">
-                            <select id="languageSelect" class="form-control" style="margin-top: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: var(--text);">
+                            <select id="languageSelect" class="form-control" style="margin-top: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(138,43,226,0.2); background: rgba(138,43,226,0.05); color: var(--text);">
                                 <option value="english">English</option>
                                 <option value="hindi">Hindi</option>
                                 <option value="spanish">Spanish</option>
@@ -1121,11 +1364,13 @@
         
         const db = firebase.database();
         const storage = firebase.storage();
+        const auth = firebase.auth();
 
         // DOM Elements
         const splashScreen = document.getElementById('splashScreen');
         const appContainer = document.getElementById('appContainer');
         const splashAd = document.getElementById('splashAd');
+        const splashTagline = document.getElementById('splashTagline');
         const splashCountdown = document.getElementById('splashCountdown');
         const navLinks = document.querySelectorAll('.nav-link');
         const sections = document.querySelectorAll('.section');
@@ -1138,6 +1383,10 @@
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const toastContainer = document.getElementById('toastContainer');
         const moviesEmptyState = document.getElementById('moviesEmptyState');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const profileContent = document.getElementById('profileContent');
 
         // App State
         let allMovies = {};
@@ -1147,6 +1396,12 @@
         let splashTimer = null;
         let currentSlide = 0;
         let slideInterval = null;
+        let currentUser = null;
+        let welcomeSettings = {
+            title: "Welcome to MovieVerse",
+            message: "Your ultimate destination for movies and entertainment",
+            bgColor: "#8a2be2"
+        };
 
         // Initialize App
         document.addEventListener('DOMContentLoaded', function() {
@@ -1184,8 +1439,36 @@
             notificationsToggle.checked = savedNotifications;
             document.getElementById('notificationsText').textContent = savedNotifications ? 'On' : 'Off';
 
+            // Load welcome settings
+            const savedWelcomeSettings = localStorage.getItem('movieverse-welcome-settings');
+            if (savedWelcomeSettings) {
+                welcomeSettings = JSON.parse(savedWelcomeSettings);
+                splashTagline.textContent = welcomeSettings.message;
+            }
+
             // Load watched movies from localStorage
             const watchedMovies = JSON.parse(localStorage.getItem('movieverse-watched') || '[]');
+
+            // Initialize auth state
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    currentUser = user;
+                    userAvatar.textContent = user.displayName ? user.displayName.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase();
+                    userName.textContent = user.displayName || user.email;
+                    userRole.textContent = "Premium Account";
+                    showToast("Welcome back!", "success", `Hello ${user.displayName || user.email}`);
+                } else {
+                    currentUser = null;
+                    userAvatar.textContent = "G";
+                    userName.textContent = "Guest User";
+                    userRole.textContent = "Free Account";
+                }
+                
+                // Update profile content if we're on the profile page
+                if (document.getElementById('profile').classList.contains('active')) {
+                    loadProfileContent(currentProfileTab);
+                }
+            });
         }
 
         function setupEventListeners() {
@@ -1326,14 +1609,33 @@
                     }
                 }, 1000);
             } else {
-                // No active promotions, show app immediately
-                setTimeout(() => {
-                    splashScreen.style.opacity = '0';
-                    setTimeout(() => {
-                        splashScreen.style.display = 'none';
-                        appContainer.style.display = 'block';
-                    }, 500);
-                }, 1500);
+                // No active promotions, show welcome message
+                splashAd.innerHTML = `
+                    <div style="background: ${welcomeSettings.bgColor}; height: 100%; display: flex; align-items: center; justify-content: center; color: white; border-radius: 16px;">
+                        <div style="text-align: center; padding: 40px;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">🎬</div>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 15px;">${welcomeSettings.title}</div>
+                            <div style="font-size: 18px; opacity: 0.9;">${welcomeSettings.message}</div>
+                        </div>
+                    </div>
+                `;
+                
+                let countdown = 3;
+                splashCountdown.textContent = `Starting in ${countdown} seconds...`;
+                
+                splashTimer = setInterval(() => {
+                    countdown--;
+                    splashCountdown.textContent = countdown > 0 ? `Starting in ${countdown} seconds...` : 'Welcome to MovieVerse!';
+                    
+                    if (countdown <= 0) {
+                        clearInterval(splashTimer);
+                        splashScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            splashScreen.style.display = 'none';
+                            appContainer.style.display = 'block';
+                        }, 500);
+                    }
+                }, 1000);
             }
         }
 
@@ -1370,6 +1672,15 @@
                 activePromotions = Object.values(promotions).filter(p => p.status);
                 renderPromoSlider();
             });
+
+            // Load welcome settings
+            db.ref('welcomeSettings').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    welcomeSettings = data;
+                    localStorage.setItem('movieverse-welcome-settings', JSON.stringify(welcomeSettings));
+                }
+            });
         }
 
         function checkMoviesEmptyState() {
@@ -1396,11 +1707,11 @@
         function renderPromoSlider() {
             if (activePromotions.length === 0) {
                 promoSlider.innerHTML = `
-                    <div class="slide active" style="background: linear-gradient(135deg, var(--accent), #ff6b6b); display: flex; align-items: center; justify-content: center; color: white;">
+                    <div class="slide active" style="background: ${welcomeSettings.bgColor}; display: flex; align-items: center; justify-content: center; color: white;">
                         <div style="text-align: center; padding: 40px;">
                             <div style="font-size: 48px; margin-bottom: 20px;">🎬</div>
-                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 15px;">Welcome to MovieVerse</div>
-                            <div style="font-size: 18px; opacity: 0.9;">Your ultimate destination for movies and entertainment</div>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 15px;">${welcomeSettings.title}</div>
+                            <div style="font-size: 18px; opacity: 0.9;">${welcomeSettings.message}</div>
                         </div>
                     </div>
                     <button class="slider-arrow prev">‹</button>
@@ -1526,7 +1837,7 @@
             
             return moviesArray.map(([id, movie]) => `
                 <div class="movie-card" data-id="${id}">
-                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
+                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster" onerror="this.src='https://via.placeholder.com/300x450/8a2be2/FFFFFF?text=Poster+Not+Found'">
                     <div class="movie-info">
                         <div class="movie-title">${movie.title}</div>
                         <div class="movie-category">${movie.category} • ${movie.language}</div>
@@ -1635,7 +1946,7 @@
                 <div class="movie-details">
                     <div class="movie-details-header">
                         <div class="movie-details-poster">
-                            <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
+                            <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/8a2be2/FFFFFF?text=Poster+Not+Found'">
                         </div>
                         <div class="movie-details-info">
                             <h1 class="movie-details-title">${movie.title}</h1>
@@ -1695,7 +2006,7 @@
                 player.innerHTML = `
                     <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #000; color: white; flex-direction: column; gap: 20px;">
                         <div style="font-size: 48px;">🎬</div>
-                        <div style="font-size: 24px; font-weight: 600;">Video Not Available</div>
+                        <div style="font-size: 24px; font-weight: 700;">Video Not Available</div>
                         <div style="color: #ccc;">The video content is currently unavailable.</div>
                     </div>
                 `;
@@ -1719,8 +2030,40 @@
                         Your browser does not support the video tag.
                     </video>
                 `;
+            } else if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                // Extract YouTube ID and create embed URL
+                let videoId = '';
+                if (url.includes('youtube.com/watch?v=')) {
+                    videoId = url.split('v=')[1];
+                    const ampersandPosition = videoId.indexOf('&');
+                    if (ampersandPosition !== -1) {
+                        videoId = videoId.substring(0, ampersandPosition);
+                    }
+                } else if (url.includes('youtu.be/')) {
+                    videoId = url.split('youtu.be/')[1];
+                }
+                
+                if (videoId) {
+                    player.innerHTML = `
+                        <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width: 100%; height: 100%;"></iframe>
+                    `;
+                } else {
+                    player.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #000; color: white; flex-direction: column; gap: 20px;">
+                            <div style="font-size: 48px;">❌</div>
+                            <div style="font-size: 24px; font-weight: 700;">Invalid Video URL</div>
+                            <div style="color: #ccc;">The provided video URL is not valid.</div>
+                        </div>
+                    `;
+                }
             } else {
-                player.innerHTML = `<iframe src="${url}" frameborder="0" allowfullscreen style="width: 100%; height: 100%;"></iframe>`;
+                // Try to use as direct video source
+                player.innerHTML = `
+                    <video controls autoplay style="width: 100%; height: 100%;">
+                        <source src="${url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                `;
             }
         }
 
@@ -1791,6 +2134,9 @@
                         </div>
                     `;
                     break;
+                case 'auth':
+                    loadAuthContent(profileContent);
+                    break;
                 case 'about':
                     profileContent.innerHTML = `
                         <h3 style="margin-bottom: 20px;">ℹ️ About MovieVerse</h3>
@@ -1811,18 +2157,8 @@
                             <div>
                                 <h4 style="margin-bottom: 10px; color: var(--accent);">Version</h4>
                                 <p>MovieVerse v2.0.0</p>
-                                <p style="font-size: 14px; color: var(--text-secondary);">Build by Samir Hossain</p>
+                                <p style="font-size: 14px; color: var(--text-secondary);">Built with HTML5, CSS3, JavaScript & Firebase</p>
                             </div>
-                        </div>
-                    `;
-                    break;
-                case 'rate':
-                    profileContent.innerHTML = `
-                        <h3 style="margin-bottom: 20px;">⭐ Rate Us</h3>
-                        <p>If you enjoy using MovieVerse, please consider rating us in the app store. Your feedback helps us improve!</p>
-                        <div style="margin-top: 30px; text-align: center;">
-                            <div style="font-size: 48px; margin-bottom: 20px;">⭐️⭐️⭐️⭐️⭐️</div>
-                            <button class="btn-large btn-primary" style="margin: 0 auto;">Rate Now</button>
                         </div>
                     `;
                     break;
@@ -1832,19 +2168,160 @@
                         <p>Need help? Our support team is here to assist you.</p>
                         <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
                             <div>
-                                <strong>Email:</strong> samirhossain0916@gmail.com 
+                                <strong>Email:</strong> samirhossain0916@gmail.com
                             </div>
                             <div>
-                                <strong>Phone(Whatsapp only):</strong> +8801935728557
+                                <strong>Phone:</strong> +1-800-MOVIEVERSE
                             </div>
                             <div>
                                 <strong>Live Chat:</strong> Available 24/7
                             </div>
                         </div>
-                        <button class="btn-large btn-primary" style="margin-top: 30px;">Contact Support (Manually contact)</button>
+                        <button class="btn-large btn-primary" style="margin-top: 30px;" onclick="contactSupport()">Contact Support</button>
                     `;
                     break;
             }
+        }
+
+        function loadAuthContent(container) {
+            if (currentUser) {
+                container.innerHTML = `
+                    <h3 style="margin-bottom: 20px;">🔐 Account</h3>
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 700;">
+                                ${currentUser.displayName ? currentUser.displayName.charAt(0).toUpperCase() : currentUser.email.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; font-size: 18px;">${currentUser.displayName || currentUser.email}</div>
+                                <div style="color: var(--text-secondary);">Premium Account</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 10px; color: var(--accent);">Account Details</h4>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <div><strong>Email:</strong> ${currentUser.email}</div>
+                                <div><strong>Member since:</strong> ${new Date(currentUser.metadata.creationTime).toLocaleDateString()}</div>
+                                <div><strong>Last login:</strong> ${new Date(currentUser.metadata.lastSignInTime).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                        <button class="btn-large btn-danger" onclick="logout()">Logout</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="auth-form">
+                        <div class="auth-tabs">
+                            <div class="auth-tab active" data-auth-tab="login">Login</div>
+                            <div class="auth-tab" data-auth-tab="register">Register</div>
+                        </div>
+                        
+                        <div class="auth-content active" id="login">
+                            <h3 style="margin-bottom: 20px;">Login to MovieVerse</h3>
+                            <form id="loginForm">
+                                <div style="margin-bottom: 20px;">
+                                    <label for="loginEmail" style="display: block; margin-bottom: 8px; font-weight: 600;">Email</label>
+                                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+                                </div>
+                                <div style="margin-bottom: 20px;">
+                                    <label for="loginPassword" style="display: block; margin-bottom: 8px; font-weight: 600;">Password</label>
+                                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                            </form>
+                        </div>
+                        
+                        <div class="auth-content" id="register">
+                            <h3 style="margin-bottom: 20px;">Create an Account</h3>
+                            <form id="registerForm">
+                                <div style="margin-bottom: 20px;">
+                                    <label for="registerName" style="display: block; margin-bottom: 8px; font-weight: 600;">Full Name</label>
+                                    <input type="text" id="registerName" class="form-control" placeholder="Enter your full name" required>
+                                </div>
+                                <div style="margin-bottom: 20px;">
+                                    <label for="registerEmail" style="display: block; margin-bottom: 8px; font-weight: 600;">Email</label>
+                                    <input type="email" id="registerEmail" class="form-control" placeholder="Enter your email" required>
+                                </div>
+                                <div style="margin-bottom: 20px;">
+                                    <label for="registerPassword" style="display: block; margin-bottom: 8px; font-weight: 600;">Password</label>
+                                    <input type="password" id="registerPassword" class="form-control" placeholder="Create a password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners for auth tabs
+                container.querySelectorAll('.auth-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const tabId = this.getAttribute('data-auth-tab');
+                        container.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        container.querySelectorAll('.auth-content').forEach(content => content.classList.remove('active'));
+                        document.getElementById(tabId).classList.add('active');
+                    });
+                });
+                
+                // Add event listeners for forms
+                document.getElementById('loginForm').addEventListener('submit', handleLogin);
+                document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    showToast("Login Successful", "success", "Welcome back to MovieVerse!");
+                })
+                .catch((error) => {
+                    showToast("Login Failed", "error", error.message);
+                });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Update user profile with display name
+                    return userCredential.user.updateProfile({
+                        displayName: name
+                    });
+                })
+                .then(() => {
+                    showToast("Registration Successful", "success", "Welcome to MovieVerse!");
+                })
+                .catch((error) => {
+                    showToast("Registration Failed", "error", error.message);
+                });
+        }
+
+        function logout() {
+            auth.signOut()
+                .then(() => {
+                    showToast("Logged Out", "success", "You have been logged out successfully.");
+                })
+                .catch((error) => {
+                    showToast("Logout Failed", "error", error.message);
+                });
+        }
+
+        function contactSupport() {
+            const email = "samirhossain0916@gmail.com";
+            const subject = "MovieVerse Support Request";
+            const body = "Hello MovieVerse Support Team,\n\nI need assistance with:";
+            
+            const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
         }
 
         function loadWatchedList(container) {
@@ -1868,7 +2345,7 @@
             watchedMovies.forEach(([id, movie]) => {
                 moviesHTML += `
                     <div class="watched-movie" onclick="playMovie('${id}')">
-                        <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
+                        <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/8a2be2/FFFFFF?text=Poster+Not+Found'">
                         <div class="watched-overlay">
                             <div class="watched-title">${movie.title}</div>
                         </div>
@@ -1936,6 +2413,8 @@
         window.showMovieDetails = showMovieDetails;
         window.shareMovie = shareMovie;
         window.goBack = goBack;
+        window.logout = logout;
+        window.contactSupport = contactSupport;
     </script>
 </body>
 </html>
