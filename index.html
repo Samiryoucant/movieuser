@@ -6,30 +6,37 @@
     <title>MovieVerse - Watch Movies Online</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
     <style>
         :root {
             --dark-bg: #121212;
             --darker-bg: #0a0a0a;
             --card-bg: #1e1e1e;
             --accent: #e50914;
+            --accent-hover: #f40612;
             --text: #ffffff;
             --text-secondary: #b3b3b3;
-            --transition: all 0.3s ease;
+            --success: #28a745;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
 
         .light-theme {
-            --dark-bg: #f5f5f5;
-            --darker-bg: #e0e0e0;
+            --dark-bg: #f8f9fa;
+            --darker-bg: #e9ecef;
             --card-bg: #ffffff;
-            --text: #121212;
-            --text-secondary: #666666;
+            --text: #212529;
+            --text-secondary: #6c757d;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
@@ -37,65 +44,72 @@
             color: var(--text);
             transition: var(--transition);
             min-height: 100vh;
+            line-height: 1.6;
         }
 
         /* Header Styles */
         .header {
-            background-color: var(--darker-bg);
-            padding: 15px 20px;
+            background: linear-gradient(180deg, var(--darker-bg) 0%, rgba(10, 10, 10, 0.95) 100%);
+            padding: 18px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             position: sticky;
             top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .logo {
-            font-size: 24px;
-            font-weight: bold;
+            font-size: 28px;
+            font-weight: 800;
             color: var(--accent);
+            letter-spacing: -0.5px;
         }
 
         .nav-links {
             display: flex;
-            gap: 20px;
+            gap: 8px;
         }
 
         .nav-link {
             color: var(--text);
             text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 4px;
+            padding: 10px 20px;
+            border-radius: 8px;
             transition: var(--transition);
+            font-weight: 500;
+            font-size: 15px;
         }
 
         .nav-link:hover, .nav-link.active {
-            background-color: rgba(255,255,255,0.1);
+            background: rgba(229, 9, 20, 0.1);
             color: var(--accent);
         }
 
         .search-container {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .search-input {
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background-color: rgba(255,255,255,0.05);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(255, 255, 255, 0.05);
             color: var(--text);
-            width: 200px;
+            width: 240px;
             transition: var(--transition);
+            font-size: 15px;
         }
 
         .search-input:focus {
             outline: none;
             border-color: var(--accent);
-            width: 250px;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+            width: 280px;
         }
 
         .mobile-menu-btn {
@@ -103,20 +117,27 @@
             background: none;
             border: none;
             color: var(--text);
-            font-size: 20px;
+            font-size: 24px;
             cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .mobile-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
         }
 
         /* Main Content Styles */
         .main-content {
-            padding: 20px;
+            padding: 30px;
             max-width: 1400px;
             margin: 0 auto;
         }
 
         .section {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeInUp 0.5s ease;
         }
 
         .section.active {
@@ -124,9 +145,21 @@
         }
 
         .section-title {
-            margin: 30px 0 20px;
-            font-size: 24px;
+            margin: 40px 0 25px;
+            font-size: 28px;
             color: var(--text);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            margin-left: 15px;
         }
 
         /* Splash Screen Styles */
@@ -136,48 +169,76 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: var(--darker-bg);
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #000 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 9999;
             transition: opacity 0.5s ease;
         }
 
-        .splash-logo {
-            font-size: 48px;
-            font-weight: bold;
-            color: var(--accent);
-            margin-bottom: 20px;
+        .splash-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
         }
 
-        .splash-countdown {
+        .splash-logo {
+            font-size: 64px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .splash-tagline {
             font-size: 18px;
             color: var(--text-secondary);
-            margin-top: 20px;
+            margin-bottom: 40px;
+            font-weight: 400;
         }
 
         .splash-ad {
             max-width: 90%;
-            max-height: 70%;
-            border-radius: 8px;
+            max-height: 50%;
+            border-radius: 16px;
             overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-hover);
         }
 
         .splash-ad img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
+        }
+
+        .splash-countdown {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-top: 25px;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
         }
 
         /* Promo Slider Styles */
         .promo-slider {
             position: relative;
-            height: 400px;
+            height: 450px;
             overflow: hidden;
-            border-radius: 8px;
-            margin-bottom: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-hover);
         }
 
         .slide {
@@ -200,6 +261,28 @@
             object-fit: cover;
         }
 
+        .slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+        }
+
+        .slide-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .slide-description {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
         .slider-nav {
             position: absolute;
             bottom: 20px;
@@ -213,50 +296,90 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background-color: rgba(255,255,255,0.5);
+            background-color: rgba(255, 255, 255, 0.5);
             cursor: pointer;
             transition: var(--transition);
         }
 
         .slider-dot.active {
             background-color: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            font-size: 24px;
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-arrow:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .slider-arrow.prev {
+            left: 20px;
+        }
+
+        .slider-arrow.next {
+            right: 20px;
         }
 
         /* Movies Grid Styles */
         .movies-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
         }
 
         .movie-card {
-            background-color: var(--card-bg);
-            border-radius: 8px;
+            background: var(--card-bg);
+            border-radius: 16px;
             overflow: hidden;
             transition: var(--transition);
             cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
         }
 
         .movie-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
         }
 
         .movie-poster {
             width: 100%;
-            height: 300px;
+            height: 320px;
             object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
         }
 
         .movie-info {
-            padding: 15px;
+            padding: 20px;
         }
 
         .movie-title {
             font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 5px;
+            font-weight: 600;
+            margin-bottom: 8px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -265,7 +388,7 @@
         .movie-category {
             color: var(--text-secondary);
             font-size: 14px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
 
         .movie-actions {
@@ -275,57 +398,70 @@
 
         .action-btn {
             flex: 1;
-            padding: 8px;
+            padding: 10px;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             cursor: pointer;
             transition: var(--transition);
-            font-size: 12px;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
+            font-weight: 500;
         }
 
         .btn-play {
-            background-color: var(--accent);
+            background: linear-gradient(135deg, var(--accent), #ff4757);
             color: white;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
         }
 
         .btn-play:hover {
-            background-color: #c40812;
+            background: linear-gradient(135deg, var(--accent-hover), #ff3742);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
         }
 
         .btn-info {
-            background-color: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .btn-info:hover {
-            background-color: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
         }
 
         /* Movie Details Styles */
         .movie-details {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 30px;
         }
 
         .movie-details-header {
             display: flex;
-            gap: 30px;
+            gap: 40px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .movie-details-poster {
-            width: 300px;
-            border-radius: 8px;
+            width: 320px;
+            border-radius: 12px;
             overflow: hidden;
+            flex-shrink: 0;
         }
 
         .movie-details-poster img {
             width: 100%;
             height: auto;
+            display: block;
         }
 
         .movie-details-info {
@@ -333,46 +469,62 @@
         }
 
         .movie-details-title {
-            font-size: 32px;
-            margin-bottom: 10px;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.2;
         }
 
         .movie-details-meta {
             display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
+            gap: 20px;
+            margin-bottom: 25px;
             color: var(--text-secondary);
+            font-size: 16px;
+            flex-wrap: wrap;
+        }
+
+        .movie-details-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .movie-details-description {
-            line-height: 1.6;
-            margin-bottom: 20px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            font-size: 16px;
+            color: var(--text);
         }
 
         .movie-details-actions {
             display: flex;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .btn-large {
-            padding: 12px 24px;
+            padding: 16px 32px;
             border: none;
-            border-radius: 4px;
+            border-radius: 12px;
             cursor: pointer;
-            font-weight: 500;
+            font-weight: 600;
             transition: var(--transition);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            font-size: 16px;
         }
 
         .btn-share {
-            background-color: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .btn-share:hover {
-            background-color: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
         }
 
         /* Movie Player Styles */
@@ -380,9 +532,10 @@
             width: 100%;
             height: 70vh;
             background-color: #000;
-            border-radius: 8px;
+            border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-hover);
         }
 
         .movie-player iframe,
@@ -392,27 +545,43 @@
             border: none;
         }
 
+        .player-controls {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
         /* Filter Styles */
         .filters {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             flex-wrap: wrap;
         }
 
         .filter-btn {
-            padding: 8px 16px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background-color: rgba(255,255,255,0.05);
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
             color: var(--text);
-            border-radius: 20px;
+            border-radius: 25px;
             cursor: pointer;
             transition: var(--transition);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
         }
 
         .filter-btn.active {
-            background-color: var(--accent);
+            background: linear-gradient(135deg, var(--accent), #ff4757);
             border-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
         }
 
         /* Profile Styles */
@@ -422,29 +591,33 @@
         }
 
         .profile-sidebar {
-            width: 250px;
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            padding: 20px;
+            width: 280px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
         }
 
         .profile-avatar {
-            width: 80px;
-            height: 80px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
-            background-color: var(--accent);
+            background: linear-gradient(135deg, var(--accent), #ff4757);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
+            font-size: 36px;
             color: white;
-            margin: 0 auto 15px;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.3);
         }
 
         .profile-name {
             text-align: center;
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 20px;
+            font-weight: 600;
             margin-bottom: 5px;
         }
 
@@ -452,7 +625,7 @@
             text-align: center;
             color: var(--text-secondary);
             font-size: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .profile-menu {
@@ -460,38 +633,58 @@
         }
 
         .profile-menu-item {
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             cursor: pointer;
             transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
         }
 
         .profile-menu-item:hover {
+            color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .profile-menu-item.active {
             color: var(--accent);
         }
 
         .profile-content {
             flex: 1;
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .watched-movies {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
         }
 
         .watched-movie {
             position: relative;
-            border-radius: 4px;
+            border-radius: 12px;
             overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .watched-movie:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: var(--shadow-hover);
         }
 
         .watched-movie img {
             width: 100%;
-            height: auto;
+            height: 240px;
+            object-fit: cover;
         }
 
         .watched-overlay {
@@ -500,41 +693,54 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, transparent 70%, rgba(0,0,0,0.8) 100%);
+            background: linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.8) 100%);
             display: flex;
             align-items: flex-end;
-            padding: 10px;
+            padding: 15px;
         }
 
         .watched-title {
-            font-size: 12px;
+            font-size: 13px;
             color: white;
+            font-weight: 500;
         }
 
         /* Settings Styles */
         .settings-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
         }
 
         .setting-card {
-            background-color: var(--card-bg);
-            border-radius: 8px;
-            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .setting-title {
-            margin-bottom: 15px;
-            font-size: 18px;
+            margin-bottom: 20px;
+            font-size: 20px;
             color: var(--text);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
         .toggle-switch {
             position: relative;
             display: inline-block;
             width: 60px;
-            height: 34px;
+            height: 32px;
         }
 
         .toggle-switch input {
@@ -551,19 +757,19 @@
             right: 0;
             bottom: 0;
             background-color: #ccc;
-            transition: .4s;
+            transition: var(--transition);
             border-radius: 34px;
         }
 
         .toggle-slider:before {
             position: absolute;
             content: "";
-            height: 26px;
-            width: 26px;
+            height: 24px;
+            width: 24px;
             left: 4px;
             bottom: 4px;
             background-color: white;
-            transition: .4s;
+            transition: var(--transition);
             border-radius: 50%;
         }
 
@@ -572,21 +778,14 @@
         }
 
         input:checked + .toggle-slider:before {
-            transform: translateX(26px);
+            transform: translateX(28px);
         }
 
         /* Responsive Styles */
-        @media (max-width: 768px) {
-            .nav-links, .search-container {
-                display: none;
-            }
-            
-            .mobile-menu-btn {
-                display: block;
-            }
-            
+        @media (max-width: 1024px) {
             .movie-details-header {
                 flex-direction: column;
+                text-align: center;
             }
             
             .movie-details-poster {
@@ -602,51 +801,144 @@
             .profile-sidebar {
                 width: 100%;
             }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .search-container {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
             
             .promo-slider {
-                height: 200px;
+                height: 300px;
+            }
+            
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 15px;
+            }
+            
+            .movie-poster {
+                height: 240px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+                margin: 30px 0 20px;
             }
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         /* Toast Notifications */
-        .toast {
+        .toast-container {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            background-color: var(--card-bg);
+            bottom: 25px;
+            right: 25px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            padding: 18px 24px;
+            background: var(--card-bg);
             color: var(--text);
-            border-radius: 4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transform: translateY(100px);
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            transform: translateX(100px);
             opacity: 0;
-            transition: all 0.3s ease;
-            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--success);
+            max-width: 380px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .toast.show {
-            transform: translateY(0);
+            transform: translateX(0);
             opacity: 1;
         }
 
-        .toast.success {
-            border-left: 4px solid #28a745;
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            max-width: 400px;
+            margin: 0 auto;
         }
     </style>
 </head>
 <body>
     <!-- Splash Screen -->
     <div class="splash-screen" id="splashScreen">
-        <div class="splash-logo">MovieVerse</div>
-        <div class="splash-ad" id="splashAd">
-            <!-- Promotional content will be loaded here -->
+        <div class="splash-content">
+            <div class="splash-logo">MovieVerse</div>
+            <div class="splash-tagline">Unlimited Movies, TV Shows, and More</div>
+            <div class="splash-ad" id="splashAd">
+                <!-- Promotional content will be loaded here -->
+            </div>
+            <div class="loading-spinner"></div>
+            <div class="splash-countdown" id="splashCountdown">Loading your entertainment...</div>
         </div>
-        <div class="splash-countdown" id="splashCountdown">Redirecting in 5 seconds...</div>
     </div>
 
     <!-- Main App -->
@@ -673,26 +965,29 @@
                 <!-- Promo Slider -->
                 <div class="promo-slider" id="promoSlider">
                     <!-- Slides will be loaded here -->
+                    <button class="slider-arrow prev">‹</button>
+                    <button class="slider-arrow next">›</button>
                 </div>
 
                 <!-- Movies Sections -->
-                <h2 class="section-title">Trending Now</h2>
+                <h2 class="section-title">🎬 Trending Now</h2>
                 <div class="movies-grid" id="trendingMovies">
                     <!-- Trending movies will be loaded here -->
                 </div>
 
-                <h2 class="section-title">New Releases</h2>
+                <h2 class="section-title">🆕 New Releases</h2>
                 <div class="movies-grid" id="newReleases">
                     <!-- New releases will be loaded here -->
                 </div>
 
-                <h2 class="section-title">Categories</h2>
+                <h2 class="section-title">📂 Categories</h2>
                 <div class="filters">
                     <button class="filter-btn active" data-category="all">All</button>
                     <button class="filter-btn" data-category="Action">Action</button>
                     <button class="filter-btn" data-category="Drama">Drama</button>
                     <button class="filter-btn" data-category="Comedy">Comedy</button>
                     <button class="filter-btn" data-category="Sci-Fi">Sci-Fi</button>
+                    <button class="filter-btn" data-category="Horror">Horror</button>
                 </div>
                 <div class="movies-grid" id="categoryMovies">
                     <!-- Category movies will be loaded here -->
@@ -701,8 +996,8 @@
 
             <!-- Movies Section -->
             <div class="section" id="movies">
-                <h2 class="section-title">All Movies</h2>
-                <div class="search-container" style="margin-bottom: 20px;">
+                <h2 class="section-title">🎥 All Movies</h2>
+                <div class="search-container" style="margin-bottom: 25px;">
                     <input type="text" class="search-input" id="moviesSearch" placeholder="Search all movies...">
                 </div>
                 <div class="filters">
@@ -714,6 +1009,11 @@
                 </div>
                 <div class="movies-grid" id="allMovies">
                     <!-- All movies will be loaded here -->
+                </div>
+                <div id="moviesEmptyState" class="empty-state" style="display: none;">
+                    <i>🎬</i>
+                    <h3>No Movies Found</h3>
+                    <p>Try adjusting your search or filters to find more content.</p>
                 </div>
             </div>
 
@@ -735,11 +1035,11 @@
                         <div class="profile-name">Guest User</div>
                         <div class="profile-role">Free Account</div>
                         <ul class="profile-menu">
-                            <li class="profile-menu-item" data-profile-tab="watched">Watched List</li>
-                            <li class="profile-menu-item" data-profile-tab="favorites">Favorites</li>
-                            <li class="profile-menu-item" data-profile-tab="about">About App</li>
-                            <li class="profile-menu-item" data-profile-tab="rate">Rate Us</li>
-                            <li class="profile-menu-item" data-profile-tab="support">Support</li>
+                            <li class="profile-menu-item active" data-profile-tab="watched">📺 Watched List</li>
+                            <li class="profile-menu-item" data-profile-tab="favorites">❤️ Favorites</li>
+                            <li class="profile-menu-item" data-profile-tab="about">ℹ️ About App</li>
+                            <li class="profile-menu-item" data-profile-tab="rate">⭐ Rate Us</li>
+                            <li class="profile-menu-item" data-profile-tab="support">💬 Support</li>
                         </ul>
                     </div>
                     <div class="profile-content" id="profileContent">
@@ -750,13 +1050,13 @@
 
             <!-- Settings Section -->
             <div class="section" id="settings">
-                <h2 class="section-title">Settings</h2>
+                <h2 class="section-title">⚙️ Settings</h2>
                 <div class="settings-grid">
                     <div class="setting-card">
-                        <h3 class="setting-title">Appearance</h3>
+                        <h3 class="setting-title">🎨 Appearance</h3>
                         <div class="form-group">
                             <label for="themeToggle">Theme</label>
-                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                            <div class="toggle-container">
                                 <label class="toggle-switch">
                                     <input type="checkbox" id="themeToggle">
                                     <span class="toggle-slider"></span>
@@ -767,9 +1067,9 @@
                     </div>
                     
                     <div class="setting-card">
-                        <h3 class="setting-title">Language</h3>
+                        <h3 class="setting-title">🌐 Language</h3>
                         <div class="form-group">
-                            <select id="languageSelect" class="form-control" style="margin-top: 10px;">
+                            <select id="languageSelect" class="form-control" style="margin-top: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: var(--text);">
                                 <option value="english">English</option>
                                 <option value="hindi">Hindi</option>
                                 <option value="spanish">Spanish</option>
@@ -779,10 +1079,10 @@
                     </div>
                     
                     <div class="setting-card">
-                        <h3 class="setting-title">Notifications</h3>
+                        <h3 class="setting-title">🔔 Notifications</h3>
                         <div class="form-group">
                             <label for="notificationsToggle">Enable Notifications</label>
-                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                            <div class="toggle-container">
                                 <label class="toggle-switch">
                                     <input type="checkbox" id="notificationsToggle">
                                     <span class="toggle-slider"></span>
@@ -796,24 +1096,31 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div class="toast" id="toast"></div>
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
 
     <script>
         // Firebase Configuration
         const firebaseConfig = {
-  apiKey: "AIzaSyBXku3tG3yW79Rni1emWge2usVNmOw08F0",
-  authDomain: "moviequi-da536.firebaseapp.com",
-  databaseURL: "https://moviequi-da536-default-rtdb.firebaseio.com",
-  projectId: "moviequi-da536",
-  storageBucket: "moviequi-da536.firebasestorage.app",
-  messagingSenderId: "1023413213187",
-  appId: "1:1023413213187:web:ef47a2891ea4f80a049636"
-};
+            apiKey: "AIzaSyBXku3tG3yW79Rni1emWge2usVNmOw08F0",
+            authDomain: "moviequi-da536.firebaseapp.com",
+            databaseURL: "https://moviequi-da536-default-rtdb.firebaseio.com",
+            projectId: "moviequi-da536",
+            storageBucket: "moviequi-da536.firebasestorage.app",
+            messagingSenderId: "1023413213187",
+            appId: "1:1023413213187:web:ef47a2891ea4f80a049636"
+        };
         
         // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
+        try {
+            firebase.initializeApp(firebaseConfig);
+        } catch (error) {
+            console.error("Firebase initialization error:", error);
+            showToast("Connection Error", "error", "Failed to connect to movie database");
+        }
+        
         const db = firebase.database();
+        const storage = firebase.storage();
 
         // DOM Elements
         const splashScreen = document.getElementById('splashScreen');
@@ -829,7 +1136,8 @@
         const languageSelect = document.getElementById('languageSelect');
         const notificationsToggle = document.getElementById('notificationsToggle');
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const toast = document.getElementById('toast');
+        const toastContainer = document.getElementById('toastContainer');
+        const moviesEmptyState = document.getElementById('moviesEmptyState');
 
         // App State
         let allMovies = {};
@@ -837,13 +1145,25 @@
         let currentMovieId = null;
         let currentProfileTab = 'watched';
         let splashTimer = null;
+        let currentSlide = 0;
+        let slideInterval = null;
 
         // Initialize App
         document.addEventListener('DOMContentLoaded', function() {
-            initializeApp();
-            setupEventListeners();
-            loadDataFromFirebase();
-            showSplashScreen();
+            try {
+                initializeApp();
+                setupEventListeners();
+                loadDataFromFirebase();
+                showSplashScreen();
+            } catch (error) {
+                console.error("App initialization error:", error);
+                showToast("App Error", "error", "Failed to initialize app. Please refresh.");
+                // Fallback: hide splash screen after error
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    appContainer.style.display = 'block';
+                }, 2000);
+            }
         });
 
         function initializeApp() {
@@ -874,14 +1194,7 @@
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
                     const sectionId = this.getAttribute('data-section');
-                    
-                    // Update active nav link
-                    navLinks.forEach(nav => nav.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    // Show selected section
-                    sections.forEach(section => section.classList.remove('active'));
-                    document.getElementById(sectionId).classList.add('active');
+                    switchSection(sectionId);
                 });
             });
 
@@ -905,14 +1218,14 @@
             // Language Select
             languageSelect.addEventListener('change', function() {
                 localStorage.setItem('movieverse-user-language', this.value);
-                showToast('Language changed to ' + this.value);
+                showToast('Language Changed', 'success', `Language changed to ${this.value}`);
             });
 
             // Notifications Toggle
             notificationsToggle.addEventListener('change', function() {
                 localStorage.setItem('movieverse-user-notifications', this.checked);
                 document.getElementById('notificationsText').textContent = this.checked ? 'On' : 'Off';
-                showToast('Notifications ' + (this.checked ? 'enabled' : 'disabled'));
+                showToast('Notifications', 'success', `Notifications ${this.checked ? 'enabled' : 'disabled'}`);
             });
 
             // Mobile Menu
@@ -934,6 +1247,7 @@
                     navLinks.style.backgroundColor = 'var(--darker-bg)';
                     navLinks.style.padding = '20px';
                     navLinks.style.gap = '15px';
+                    navLinks.style.boxShadow = 'var(--shadow)';
                 }
             });
 
@@ -955,10 +1269,34 @@
             // Profile menu
             document.querySelectorAll('.profile-menu-item').forEach(item => {
                 item.addEventListener('click', function() {
+                    document.querySelectorAll('.profile-menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
                     currentProfileTab = this.getAttribute('data-profile-tab');
                     loadProfileContent(currentProfileTab);
                 });
             });
+
+            // Slider arrows
+            document.querySelector('.slider-arrow.prev').addEventListener('click', () => showSlide(currentSlide - 1));
+            document.querySelector('.slider-arrow.next').addEventListener('click', () => showSlide(currentSlide + 1));
+        }
+
+        function switchSection(sectionId) {
+            // Update active nav link
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            document.querySelector(`.nav-link[data-section="${sectionId}"]`).classList.add('active');
+            
+            // Show selected section
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Hide mobile menu if open
+            const navLinksEl = document.querySelector('.nav-links');
+            const searchContainer = document.querySelector('.search-container');
+            if (navLinksEl.style.display === 'flex') {
+                navLinksEl.style.display = 'none';
+                searchContainer.style.display = 'none';
+            }
         }
 
         function showSplashScreen() {
@@ -971,12 +1309,12 @@
                 const randomPromo = activePromos[Math.floor(Math.random() * activePromos.length)];
                 splashAd.innerHTML = `<a href="${randomPromo.link}" target="_blank"><img src="${randomPromo.image}" alt="Promotion"></a>`;
                 
-                let countdown = 5;
-                splashCountdown.textContent = `Redirecting in ${countdown} seconds...`;
+                let countdown = 3;
+                splashCountdown.textContent = `Starting in ${countdown} seconds...`;
                 
                 splashTimer = setInterval(() => {
                     countdown--;
-                    splashCountdown.textContent = `Redirecting in ${countdown} seconds...`;
+                    splashCountdown.textContent = countdown > 0 ? `Starting in ${countdown} seconds...` : 'Welcome to MovieVerse!';
                     
                     if (countdown <= 0) {
                         clearInterval(splashTimer);
@@ -989,8 +1327,13 @@
                 }, 1000);
             } else {
                 // No active promotions, show app immediately
-                splashScreen.style.display = 'none';
-                appContainer.style.display = 'block';
+                setTimeout(() => {
+                    splashScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        splashScreen.style.display = 'none';
+                        appContainer.style.display = 'block';
+                    }, 500);
+                }, 1500);
             }
         }
 
@@ -1002,6 +1345,14 @@
                 
                 // Save to localStorage for offline use
                 localStorage.setItem('movieverse-movies', JSON.stringify(allMovies));
+                checkMoviesEmptyState();
+            }, (error) => {
+                console.error("Error loading movies:", error);
+                showToast("Connection Error", "error", "Failed to load movies");
+                // Try to load from localStorage as fallback
+                allMovies = JSON.parse(localStorage.getItem('movieverse-movies') || '{}');
+                renderMovies();
+                checkMoviesEmptyState();
             });
 
             // Load promotions
@@ -1012,12 +1363,49 @@
                 
                 // Save to localStorage for offline use
                 localStorage.setItem('movieverse-promotions', JSON.stringify(promotions));
+            }, (error) => {
+                console.error("Error loading promotions:", error);
+                // Try to load from localStorage as fallback
+                const promotions = JSON.parse(localStorage.getItem('movieverse-promotions') || '{}');
+                activePromotions = Object.values(promotions).filter(p => p.status);
+                renderPromoSlider();
             });
+        }
+
+        function checkMoviesEmptyState() {
+            const allMoviesContainer = document.getElementById('allMovies');
+            const trendingContainer = document.getElementById('trendingMovies');
+            const newReleasesContainer = document.getElementById('newReleases');
+            const categoryContainer = document.getElementById('categoryMovies');
+            
+            if (Object.keys(allMovies).length === 0) {
+                moviesEmptyState.style.display = 'block';
+                allMoviesContainer.style.display = 'none';
+                trendingContainer.style.display = 'none';
+                newReleasesContainer.style.display = 'none';
+                categoryContainer.style.display = 'none';
+            } else {
+                moviesEmptyState.style.display = 'none';
+                allMoviesContainer.style.display = 'grid';
+                trendingContainer.style.display = 'grid';
+                newReleasesContainer.style.display = 'grid';
+                categoryContainer.style.display = 'grid';
+            }
         }
 
         function renderPromoSlider() {
             if (activePromotions.length === 0) {
-                promoSlider.innerHTML = '<div class="slide active" style="background: linear-gradient(to right, var(--accent), #ff6b6b); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold;">Welcome to MovieVerse</div>';
+                promoSlider.innerHTML = `
+                    <div class="slide active" style="background: linear-gradient(135deg, var(--accent), #ff6b6b); display: flex; align-items: center; justify-content: center; color: white;">
+                        <div style="text-align: center; padding: 40px;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">🎬</div>
+                            <div style="font-size: 32px; font-weight: 700; margin-bottom: 15px;">Welcome to MovieVerse</div>
+                            <div style="font-size: 18px; opacity: 0.9;">Your ultimate destination for movies and entertainment</div>
+                        </div>
+                    </div>
+                    <button class="slider-arrow prev">‹</button>
+                    <button class="slider-arrow next">›</button>
+                `;
                 return;
             }
             
@@ -1031,13 +1419,21 @@
                         <a href="${promo.link}" target="_blank">
                             <img src="${promo.image}" alt="Promotion">
                         </a>
+                        <div class="slide-content">
+                            <div class="slide-title">Special Offer</div>
+                            <div class="slide-description">Click to discover amazing deals on MovieVerse</div>
+                        </div>
                     </div>
                 `;
                 
                 dotsHTML += `<div class="slider-dot ${activeClass}" data-index="${index}"></div>`;
             });
             
-            promoSlider.innerHTML = slidesHTML + `<div class="slider-nav">${dotsHTML}</div>`;
+            promoSlider.innerHTML = slidesHTML + `
+                <button class="slider-arrow prev">‹</button>
+                <button class="slider-arrow next">›</button>
+                <div class="slider-nav">${dotsHTML}</div>
+            `;
             
             // Add click events to dots
             promoSlider.querySelectorAll('.slider-dot').forEach(dot => {
@@ -1047,30 +1443,39 @@
                 });
             });
             
-            // Start auto-sliding
+            // Restart auto-sliding
+            if (slideInterval) clearInterval(slideInterval);
             startSlider();
         }
 
         function startSlider() {
             if (activePromotions.length <= 1) return;
             
-            let currentSlide = 0;
-            setInterval(() => {
-                currentSlide = (currentSlide + 1) % activePromotions.length;
-                showSlide(currentSlide);
+            slideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
             }, 5000);
         }
 
         function showSlide(index) {
-            // Update slides
             const slides = promoSlider.querySelectorAll('.slide');
+            const dots = promoSlider.querySelectorAll('.slider-dot');
+            
+            if (index >= slides.length) index = 0;
+            if (index < 0) index = slides.length - 1;
+            
+            // Update slides
             slides.forEach(slide => slide.classList.remove('active'));
             slides[index].classList.add('active');
             
             // Update dots
-            const dots = promoSlider.querySelectorAll('.slider-dot');
             dots.forEach(dot => dot.classList.remove('active'));
-            dots[index].classList.add('active');
+            if (dots[index]) dots[index].classList.add('active');
+            
+            currentSlide = index;
+            
+            // Restart auto-slide timer
+            if (slideInterval) clearInterval(slideInterval);
+            startSlider();
         }
 
         function renderMovies() {
@@ -1084,21 +1489,24 @@
             const trendingMoviesContainer = document.getElementById('trendingMovies');
             const trendingMovies = Object.entries(allMovies)
                 .filter(([id, movie]) => movie.tags && movie.tags.includes('Trending'))
-                .slice(0, 6);
+                .slice(0, 8);
             
             trendingMoviesContainer.innerHTML = generateMovieCardsHTML(trendingMovies);
         }
 
         function renderNewReleases() {
             const newReleasesContainer = document.getElementById('newReleases');
-            const newReleases = Object.entries(allMovies).slice(0, 6);
+            // Sort by creation date or just take the first 8
+            const newReleases = Object.entries(allMovies)
+                .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0))
+                .slice(0, 8);
             
             newReleasesContainer.innerHTML = generateMovieCardsHTML(newReleases);
         }
 
         function renderCategoryMovies() {
             const categoryMoviesContainer = document.getElementById('categoryMovies');
-            const allMoviesArray = Object.entries(allMovies).slice(0, 8);
+            const allMoviesArray = Object.entries(allMovies).slice(0, 12);
             
             categoryMoviesContainer.innerHTML = generateMovieCardsHTML(allMoviesArray);
         }
@@ -1108,6 +1516,7 @@
             const allMoviesArray = Object.entries(allMovies);
             
             allMoviesContainer.innerHTML = generateMovieCardsHTML(allMoviesArray);
+            checkMoviesEmptyState();
         }
 
         function generateMovieCardsHTML(moviesArray) {
@@ -1117,10 +1526,10 @@
             
             return moviesArray.map(([id, movie]) => `
                 <div class="movie-card" data-id="${id}">
-                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster">
+                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
                     <div class="movie-info">
                         <div class="movie-title">${movie.title}</div>
-                        <div class="movie-category">${movie.category}</div>
+                        <div class="movie-category">${movie.category} • ${movie.language}</div>
                         <div class="movie-actions">
                             <button class="action-btn btn-play" onclick="playMovie('${id}')">▶ Play</button>
                             <button class="action-btn btn-info" onclick="showMovieDetails('${id}')">ℹ Info</button>
@@ -1135,10 +1544,12 @@
             let filteredMovies = Object.entries(allMovies);
             
             if (category !== 'all') {
-                filteredMovies = filteredMovies.filter(([id, movie]) => movie.category === category);
+                filteredMovies = filteredMovies.filter(([id, movie]) => 
+                    movie.category && movie.category.toLowerCase() === category.toLowerCase()
+                );
             }
             
-            categoryMoviesContainer.innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 8));
+            categoryMoviesContainer.innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 12));
         }
 
         function filterAllMovies(filter) {
@@ -1152,8 +1563,10 @@
                     );
                     break;
                 case 'latest':
-                    // For simplicity, we'll just take the first 10 movies
-                    filteredMovies = filteredMovies.slice(0, 10);
+                    // Sort by creation date
+                    filteredMovies = filteredMovies
+                        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0))
+                        .slice(0, 20);
                     break;
                 case 'english':
                     filteredMovies = filteredMovies.filter(([id, movie]) => 
@@ -1180,14 +1593,14 @@
             
             const filteredMovies = Object.entries(allMovies).filter(([id, movie]) => 
                 movie.title.toLowerCase().includes(query) || 
-                movie.category.toLowerCase().includes(query) ||
+                (movie.category && movie.category.toLowerCase().includes(query)) ||
                 (movie.tags && movie.tags.some(tag => tag.toLowerCase().includes(query)))
             );
             
             // Update all movie sections with search results
-            document.getElementById('trendingMovies').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 6));
-            document.getElementById('newReleases').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 6));
-            document.getElementById('categoryMovies').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 8));
+            document.getElementById('trendingMovies').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 8));
+            document.getElementById('newReleases').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 8));
+            document.getElementById('categoryMovies').innerHTML = generateMovieCardsHTML(filteredMovies.slice(0, 12));
         }
 
         function handleMoviesSearch() {
@@ -1201,7 +1614,7 @@
             
             const filteredMovies = Object.entries(allMovies).filter(([id, movie]) => 
                 movie.title.toLowerCase().includes(query) || 
-                movie.category.toLowerCase().includes(query) ||
+                (movie.category && movie.category.toLowerCase().includes(query)) ||
                 (movie.tags && movie.tags.some(tag => tag.toLowerCase().includes(query)))
             );
             
@@ -1212,23 +1625,24 @@
             currentMovieId = id;
             const movie = allMovies[id];
             
-            if (!movie) return;
+            if (!movie) {
+                showToast("Error", "error", "Movie not found");
+                return;
+            }
             
             const movieDetailsSection = document.getElementById('movieDetails');
             movieDetailsSection.innerHTML = `
                 <div class="movie-details">
                     <div class="movie-details-header">
                         <div class="movie-details-poster">
-                            <img src="${movie.poster}" alt="${movie.title}">
+                            <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
                         </div>
                         <div class="movie-details-info">
                             <h1 class="movie-details-title">${movie.title}</h1>
                             <div class="movie-details-meta">
-                                <span>${movie.category}</span>
-                                <span>•</span>
-                                <span>${movie.language}</span>
-                                <span>•</span>
-                                <span>${movie.tags ? movie.tags.join(', ') : ''}</span>
+                                <span>🎭 ${movie.category}</span>
+                                <span>🌐 ${movie.language}</span>
+                                <span>🏷️ ${movie.tags ? movie.tags.join(', ') : 'No tags'}</span>
                             </div>
                             <p class="movie-details-description">${movie.description}</p>
                             <div class="movie-details-actions">
@@ -1241,46 +1655,64 @@
             `;
             
             // Show movie details section
-            sections.forEach(section => section.classList.remove('active'));
-            movieDetailsSection.classList.add('active');
-            
-            // Update navigation
-            navLinks.forEach(nav => nav.classList.remove('active'));
+            switchSection('movieDetails');
         }
 
         function playMovie(id) {
             currentMovieId = id;
             const movie = allMovies[id];
             
-            if (!movie) return;
+            if (!movie) {
+                showToast("Error", "error", "Movie not found");
+                return;
+            }
             
             const moviePlayerSection = document.getElementById('moviePlayer');
             moviePlayerSection.innerHTML = `
-                <h2 class="section-title">${movie.title}</h2>
+                <div class="player-controls">
+                    <button class="btn-large btn-secondary" onclick="goBack()">← Back to Details</button>
+                </div>
+                <h2 class="section-title">🎥 Now Playing: ${movie.title}</h2>
                 <div class="movie-player" id="player">
                     <!-- Player will be loaded here -->
                 </div>
-                <button class="btn-large btn-secondary" onclick="goBack()">← Back</button>
             `;
             
-            // Play the movie
-            playMovieUrl(movie.video);
+            // Play the movie with type detection
+            playMovieUrl(movie.video, movie.videoType);
             
             // Add to watched list
             addToWatched(id);
             
             // Show movie player section
-            sections.forEach(section => section.classList.remove('active'));
-            moviePlayerSection.classList.add('active');
-            
-            // Update navigation
-            navLinks.forEach(nav => nav.classList.remove('active'));
+            switchSection('moviePlayer');
         }
 
-        function playMovieUrl(url) {
+        function playMovieUrl(url, videoType) {
             const player = document.getElementById('player');
             
-            if (url.endsWith('.mp4') || url.includes('.m3u8')) {
+            if (!url) {
+                player.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #000; color: white; flex-direction: column; gap: 20px;">
+                        <div style="font-size: 48px;">🎬</div>
+                        <div style="font-size: 24px; font-weight: 600;">Video Not Available</div>
+                        <div style="color: #ccc;">The video content is currently unavailable.</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (videoType === 'embed') {
+                player.innerHTML = url;
+            } else if (videoType === 'storage' || url.includes('firebasestorage')) {
+                // For Firebase Storage URLs, use video element
+                player.innerHTML = `
+                    <video controls autoplay style="width: 100%; height: 100%;">
+                        <source src="${url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                `;
+            } else if (url.endsWith('.mp4') || url.includes('.m3u8')) {
                 player.innerHTML = `
                     <video controls autoplay style="width: 100%; height: 100%;">
                         <source src="${url}" type="video/mp4">
@@ -1294,6 +1726,8 @@
 
         function shareMovie(id) {
             const movie = allMovies[id];
+            if (!movie) return;
+            
             const url = window.location.href.split('#')[0] + `#movie=${id}`;
             const text = `Check out "${movie.title}" on MovieVerse!`;
             
@@ -1303,12 +1737,12 @@
                     text: text,
                     url: url
                 })
-                .then(() => showToast('Movie shared successfully!'))
+                .then(() => showToast('Shared', 'success', 'Movie shared successfully!'))
                 .catch(error => console.log('Error sharing:', error));
             } else {
                 // Fallback: copy to clipboard
                 navigator.clipboard.writeText(url)
-                    .then(() => showToast('Link copied to clipboard!'))
+                    .then(() => showToast('Copied', 'success', 'Link copied to clipboard!'))
                     .catch(() => {
                         // Final fallback
                         const tempInput = document.createElement('input');
@@ -1317,7 +1751,7 @@
                         tempInput.select();
                         document.execCommand('copy');
                         document.body.removeChild(tempInput);
-                        showToast('Link copied to clipboard!');
+                        showToast('Copied', 'success', 'Link copied to clipboard!');
                     });
             }
         }
@@ -1348,38 +1782,66 @@
                     break;
                 case 'favorites':
                     profileContent.innerHTML = `
-                        <h3>Favorites</h3>
-                        <p>Your favorite movies will appear here.</p>
-                        <div class="watched-movies">
-                            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-secondary);">
-                                No favorites yet
-                            </div>
+                        <h3 style="margin-bottom: 20px;">❤️ Favorites</h3>
+                        <p>Your favorite movies will appear here. Coming soon!</p>
+                        <div class="empty-state" style="padding: 40px 20px;">
+                            <i>❤️</i>
+                            <h3>No Favorites Yet</h3>
+                            <p>Start adding movies to your favorites to see them here.</p>
                         </div>
                     `;
                     break;
                 case 'about':
                     profileContent.innerHTML = `
-                        <h3>About MovieVerse</h3>
-                        <p>MovieVerse is a streaming platform that allows you to watch movies and TV shows online.</p>
-                        <p>Version: 1.0.0</p>
-                        <p>Built with HTML5, CSS3, JavaScript & Firebase</p>
+                        <h3 style="margin-bottom: 20px;">ℹ️ About MovieVerse</h3>
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div>
+                                <h4 style="margin-bottom: 10px; color: var(--accent);">About Us</h4>
+                                <p>MovieVerse is a premium streaming platform that allows you to watch movies and TV shows online with stunning quality and seamless experience.</p>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 10px; color: var(--accent);">Features</h4>
+                                <ul style="padding-left: 20px;">
+                                    <li>High-quality streaming</li>
+                                    <li>Personalized recommendations</li>
+                                    <li>Watch on any device</li>
+                                    <li>No ads interruption</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 10px; color: var(--accent);">Version</h4>
+                                <p>MovieVerse v2.0.0</p>
+                                <p style="font-size: 14px; color: var(--text-secondary);">Built with HTML5, CSS3, JavaScript & Firebase</p>
+                            </div>
+                        </div>
                     `;
                     break;
                 case 'rate':
                     profileContent.innerHTML = `
-                        <h3>Rate Us</h3>
-                        <p>If you enjoy using MovieVerse, please consider rating us in the app store.</p>
-                        <p>Your feedback helps us improve!</p>
-                        <button class="btn-large btn-primary" style="margin-top: 20px;">Rate Now</button>
+                        <h3 style="margin-bottom: 20px;">⭐ Rate Us</h3>
+                        <p>If you enjoy using MovieVerse, please consider rating us in the app store. Your feedback helps us improve!</p>
+                        <div style="margin-top: 30px; text-align: center;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">⭐️⭐️⭐️⭐️⭐️</div>
+                            <button class="btn-large btn-primary" style="margin: 0 auto;">Rate Now</button>
+                        </div>
                     `;
                     break;
                 case 'support':
                     profileContent.innerHTML = `
-                        <h3>Support</h3>
-                        <p>Need help? Contact our support team.</p>
-                        <p>Email: support@movieverse.com</p>
-                        <p>Phone: +1-800-MOVIEVERSE</p>
-                        <button class="btn-large btn-primary" style="margin-top: 20px;">Contact Support</button>
+                        <h3 style="margin-bottom: 20px;">💬 Support</h3>
+                        <p>Need help? Our support team is here to assist you.</p>
+                        <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
+                            <div>
+                                <strong>Email:</strong> support@movieverse.com
+                            </div>
+                            <div>
+                                <strong>Phone:</strong> +1-800-MOVIEVERSE
+                            </div>
+                            <div>
+                                <strong>Live Chat:</strong> Available 24/7
+                            </div>
+                        </div>
+                        <button class="btn-large btn-primary" style="margin-top: 30px;">Contact Support</button>
                     `;
                     break;
             }
@@ -1391,12 +1853,12 @@
             
             if (watchedMovies.length === 0) {
                 container.innerHTML = `
-                    <h3>Watched List</h3>
+                    <h3 style="margin-bottom: 20px;">📺 Watched List</h3>
                     <p>Movies you watch will appear here.</p>
-                    <div class="watched-movies">
-                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-secondary);">
-                            You haven't watched any movies yet
-                        </div>
+                    <div class="empty-state" style="padding: 40px 20px;">
+                        <i>🎬</i>
+                        <h3>No Watched Movies</h3>
+                        <p>Start watching movies to build your watched history.</p>
                     </div>
                 `;
                 return;
@@ -1406,7 +1868,7 @@
             watchedMovies.forEach(([id, movie]) => {
                 moviesHTML += `
                     <div class="watched-movie" onclick="playMovie('${id}')">
-                        <img src="${movie.poster}" alt="${movie.title}">
+                        <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450/333333/FFFFFF?text=Poster+Not+Found'">
                         <div class="watched-overlay">
                             <div class="watched-title">${movie.title}</div>
                         </div>
@@ -1415,8 +1877,8 @@
             });
             
             container.innerHTML = `
-                <h3>Watched List</h3>
-                <p>Recently watched movies</p>
+                <h3 style="margin-bottom: 20px;">📺 Watched List</h3>
+                <p style="margin-bottom: 25px; color: var(--text-secondary);">Recently watched movies</p>
                 <div class="watched-movies">
                     ${moviesHTML}
                 </div>
@@ -1429,23 +1891,51 @@
                 showMovieDetails(currentMovieId);
             } else {
                 // Go to home if no specific back target
-                sections.forEach(section => section.classList.remove('active'));
-                document.getElementById('home').classList.add('active');
-                
-                navLinks.forEach(nav => nav.classList.remove('active'));
-                document.querySelector('.nav-link[data-section="home"]').classList.add('active');
+                switchSection('home');
             }
         }
 
-        function showToast(message) {
-            toast.textContent = message;
-            toast.className = 'toast success';
-            toast.classList.add('show');
+        function showToast(title, type, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
             
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️'
+            };
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icons[type] || '📢'}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Auto remove after 4 seconds
             setTimeout(() => {
                 toast.classList.remove('show');
-            }, 3000);
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 400);
+            }, 4000);
         }
+
+        // Make functions globally available for onclick handlers
+        window.playMovie = playMovie;
+        window.showMovieDetails = showMovieDetails;
+        window.shareMovie = shareMovie;
+        window.goBack = goBack;
     </script>
 </body>
 </html>
